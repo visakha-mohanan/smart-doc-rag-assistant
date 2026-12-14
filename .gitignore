@@ -4,3 +4,5 @@ __pycache__/
 faiss_index/
 Sample.pdf
 *.pyc
+db.sqlite3
+media/
