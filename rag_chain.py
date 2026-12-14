@@ -21,6 +21,7 @@ Question:
 Answer:
 """
 
+
 def ask_document(question: str, k: int = 3):
     # 1. Retrieve top-k relevant chunks from FAISS
     docs = search_documents(question, k=k)
@@ -44,10 +45,20 @@ def ask_document(question: str, k: int = 3):
     chain = prompt | llm
 
     response = chain.invoke({"context": context_text, "question": question})
+
+    # Extract clean text when Gemini returns structured content blocks
+    if isinstance(response.content, list):
+        answer_text = "".join(
+            block.get("text", "") for block in response.content if isinstance(block, dict)
+        )
+    else:
+        answer_text = str(response.content)
+
     return {
-        "answer": response.content,
-        "sources": sources
+        "answer": answer_text,
+        "sources": sources,
     }
+
 
 if __name__ == "__main__":
     sample_q = "How many hours a day is the study plan split into, and what are the blocks?"

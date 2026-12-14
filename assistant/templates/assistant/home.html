@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Document & Policy Assistant (RAG)</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f4f6f9; }
+        .card { border: none; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
+        .answer-box { background: #ffffff; border-left: 4px solid #0d6efd; padding: 1.25rem; border-radius: 8px; white-space: pre-line; }
+    </style>
+</head>
+<body>
+<div class="container py-5" style="max-width: 820px;">
+    <div class="text-center mb-4">
+        <h2 class="fw-bold text-dark">Smart Document & Policy Assistant</h2>
+        <p class="text-muted mb-1">Upload any PDF document and ask grounded questions with exact page citations.</p>
+        {% if active_doc %}
+            <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 mt-2">
+                Active Document: {{ active_doc }}
+            </span>
+        {% else %}
+            <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-3 py-2 mt-2">
+                No document indexed yet
+            </span>
+        {% endif %}
+    </div>
+
+    {% if status_msg %}
+        <div class="alert alert-success">{{ status_msg }}</div>
+    {% endif %}
+    {% if error_msg %}
+        <div class="alert alert-danger">{{ error_msg }}</div>
+    {% endif %}
+
+    <!-- Step 1: Upload PDF -->
+    <div class="card p-4 mb-4">
+        <h5 class="fw-semibold mb-3">1. Upload & Index PDF</h5>
+        <form method="POST" enctype="multipart/form-data" class="row g-2 align-items-center">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="upload">
+            <div class="col-sm-9">
+                <input type="file" name="pdf_file" accept=".pdf" class="form-control" required>
+            </div>
+            <div class="col-sm-3 d-grid">
+                <button type="submit" class="btn btn-outline-primary fw-semibold">Index PDF</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Step 2: Ask Question -->
+    <div class="card p-4 mb-4">
+        <h5 class="fw-semibold mb-3">2. Ask a Question</h5>
+        <form method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="ask">
+            <div class="mb-3">
+                <textarea name="question" rows="3" class="form-control" placeholder="e.g., What is the leave policy or main summary of this document?" required>{{ question }}</textarea>
+            </div>
+            <button type="submit" class="btn btn-primary px-4 fw-semibold">Ask Assistant</button>
+        </form>
+
+        {% if answer %}
+            <hr class="my-4">
+            <h6 class="fw-bold text-primary mb-2">Grounded Answer:</h6>
+            <div class="answer-box mb-3">{{ answer }}</div>
+
+            {% if sources %}
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <span class="text-muted small fw-semibold">Referenced Pages:</span>
+                    {% for page in sources %}
+                        <span class="badge bg-secondary">Page {{ page }}</span>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endif %}
+    </div>
+</div>
+</body>
+</html>
